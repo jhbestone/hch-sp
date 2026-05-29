@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Amazon SP 广告分析 Lite</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --panel: #ffffff;
+      --panel-soft: #f8fafc;
+      --text: #172033;
+      --muted: #697386;
+      --line: #d7dee8;
+      --line-strong: #c8d2df;
+      --blue: #1769aa;
+      --green: #16803c;
+      --amber: #a15c07;
+      --red: #b42318;
+      --blue-bg: #e8f2fb;
+      --green-bg: #eaf7ee;
+      --amber-bg: #fff4d6;
+      --red-bg: #feecec;
+      --shadow: 0 12px 26px rgba(18, 31, 52, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid rgba(23, 105, 170, .22);
+      outline-offset: 2px;
+    }
+
+    .app {
+      width: min(1440px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 16px 0 32px;
+    }
+
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .96);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+      padding: 18px 20px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .eyebrow[hidden] {
+      display: none;
+    }
+
+    h1,
+    h2,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 7px;
+      font-size: 28px;
+      line-height: 1.18;
+    }
+
+    h2 {
+      margin-bottom: 4px;
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .pill {
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+      color: var(--muted);
+      background: var(--panel-soft);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill.mode {
+      border-color: rgba(23, 105, 170, .22);
+      color: var(--blue);
+      background: var(--blue-bg);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(112px, 1fr));
+      gap: 0;
+    }
+
+    .kpi {
+      min-height: 82px;
+      border-right: 1px solid var(--line);
+      padding: 13px 16px;
+      background: var(--panel);
+    }
+
+    .kpi:last-child {
+      border-right: 0;
+    }
+
+    .kpi span {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .kpi strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+    }
+
+    .notice {
+      margin-top: 14px;
+      border: 1px solid #ead7a3;
+      border-radius: 8px;
+      padding: 11px 13px;
+      color: #775200;
+      background: #fffaf0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .notice strong {
+      font-weight: 800;
+    }
+
+    .notice ul {
+      margin: 5px 0 0;
+      padding-left: 18px;
+    }
+
+    .page-watermark {
+      position: fixed;
+      right: 16px;
+      bottom: 14px;
+      z-index: 50;
+      border: 1px solid rgba(23, 105, 170, .18);
+      border-radius: 999px;
+      padding: 7px 10px;
+      color: rgba(23, 105, 170, .86);
+      background: rgba(255, 255, 255, .9);
+      box-shadow: 0 8px 22px rgba(18, 31, 52, .10);
+      font-size: 12px;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .brand-alert {
+      position: fixed;
+      inset: auto 18px 18px 18px;
+      z-index: 100;
+      border: 1px solid rgba(180, 35, 24, .28);
+      border-radius: 8px;
+      padding: 14px 16px;
+      color: #8a1f15;
+      background: rgba(255, 245, 242, .98);
+      box-shadow: 0 20px 50px rgba(80, 20, 10, .18);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    body.brand-tampered .page-watermark {
+      border-color: rgba(180, 35, 24, .45);
+      color: #8a1f15;
+      background: rgba(255, 245, 242, .96);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+      align-items: start;
+    }
+
+    .side,
+    .workbench,
+    .rules {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .side {
+      position: sticky;
+      top: 164px;
+      overflow: hidden;
+    }
+
+    .side-head,
+    .workbench-head,
+    .rules-head {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel-soft);
+    }
+
+    .side-head p,
+    .workbench-head p,
+    .rules-head p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+    }
+
+    .summary-button {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 10px;
+      color: var(--text);
+      background: #fff;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .summary-button:hover {
+      border-color: var(--blue);
+    }
+
+    .summary-button.active {
+      border-color: var(--blue);
+      background: #f7fbff;
+      box-shadow: inset 3px 0 0 var(--blue);
+    }
+
+    .summary-button span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .summary-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      flex: 0 0 auto;
+      background: var(--blue);
+    }
+
+    .dot.neg { background: var(--red); }
+    .dot.exact { background: var(--green); }
+    .dot.bid { background: var(--amber); }
+    .dot.detail { background: var(--blue); }
+
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.25fr) repeat(3, minmax(150px, .75fr)) auto;
+      gap: 9px;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .field {
+      min-width: 0;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 0 10px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .field input::placeholder {
+      color: #9aa4b2;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: end;
+      justify-content: flex-end;
+      gap: 8px;
+      height: 58px;
+    }
+
+    .btn {
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 0 11px;
+      color: var(--text);
+      background: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .table-status {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .table-title h2 {
+      margin: 0;
+    }
+
+    .table-title p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .count-badge {
+      border-radius: 999px;
+      padding: 5px 9px;
+      color: var(--blue);
+      background: var(--blue-bg);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow: auto;
+      max-height: calc(100vh - 302px);
+      min-height: 360px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      table-layout: fixed;
+    }
+
+    .action-table {
+      min-width: 1660px;
+    }
+
+    .detail-table {
+      min-width: 1320px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 11px;
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.42;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      color: var(--muted);
+      background: #fff;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    td {
+      overflow-wrap: anywhere;
+    }
+
+    .action-table th:nth-child(1),
+    .action-table td:nth-child(1) { width: 96px; }
+    .action-table th:nth-child(2),
+    .action-table td:nth-child(2) { width: 112px; }
+    .action-table th:nth-child(3),
+    .action-table td:nth-child(3) { width: 230px; }
+    .action-table th:nth-child(4),
+    .action-table td:nth-child(4) { width: 92px; }
+    .action-table th:nth-child(5),
+    .action-table td:nth-child(5) { width: 190px; }
+    .action-table th:nth-child(6),
+    .action-table td:nth-child(6) { width: 180px; }
+    .action-table th:nth-child(7),
+    .action-table td:nth-child(7) { width: 84px; }
+    .action-table th:nth-child(8),
+    .action-table td:nth-child(8) { width: 72px; }
+    .action-table th:nth-child(9),
+    .action-table td:nth-child(9) { width: 86px; }
+    .action-table th:nth-child(10),
+    .action-table td:nth-child(10) { width: 92px; }
+    .action-table th:nth-child(11),
+    .action-table td:nth-child(11) { width: 72px; }
+    .action-table th:nth-child(12),
+    .action-table td:nth-child(12) { width: 72px; }
+    .action-table th:nth-child(13),
+    .action-table td:nth-child(13) { width: 230px; }
+    .action-table th:nth-child(14),
+    .action-table td:nth-child(14) { width: 152px; }
+
+    .detail-table th:nth-child(1),
+    .detail-table td:nth-child(1) { width: 230px; }
+    .detail-table th:nth-child(2),
+    .detail-table td:nth-child(2) { width: 130px; }
+    .detail-table th:nth-child(3),
+    .detail-table td:nth-child(3) { width: 220px; }
+    .detail-table th:nth-child(4),
+    .detail-table td:nth-child(4) { width: 180px; }
+    .detail-table th:nth-child(5),
+    .detail-table td:nth-child(5) { width: 86px; }
+
+    td.num,
+    th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .type-chip,
+    .priority-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .type-chip.neg,
+    .priority-chip.p1 {
+      color: var(--red);
+      background: var(--red-bg);
+    }
+
+    .type-chip.exact {
+      color: var(--green);
+      background: var(--green-bg);
+    }
+
+    .type-chip.bid,
+    .priority-chip.p2 {
+      color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .priority-chip.p3 {
+      color: var(--blue);
+      background: var(--blue-bg);
+    }
+
+    tr.is-p1 {
+      background: #fff5f5;
+    }
+
+    tr.is-p2 {
+      background: #fffaf0;
+    }
+
+    .empty {
+      padding: 44px 16px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .rules {
+      margin-top: 14px;
+      overflow: hidden;
+    }
+
+    .rules-body {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .rule-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px;
+      color: var(--muted);
+      background: #fff;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 1180px) {
+      .kpis {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .kpi {
+        border-top: 1px solid var(--line);
+      }
+
+      .kpi:nth-child(-n+4) {
+        border-top: 0;
+      }
+
+      .kpi:nth-child(4n) {
+        border-right: 0;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .side {
+        position: static;
+      }
+
+      .summary-list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        width: min(100% - 18px, 1440px);
+        padding-top: 9px;
+      }
+
+      .hero,
+      .filters,
+      .table-status {
+        grid-template-columns: 1fr;
+      }
+
+      .meta-pills,
+      .toolbar-actions {
+        justify-content: flex-start;
+      }
+
+      .kpis,
+      .summary-list,
+      .rules-body {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .kpi:nth-child(2n) {
+        border-right: 0;
+      }
+
+      .kpi:nth-child(n) {
+        border-top: 1px solid var(--line);
+      }
+
+      .kpi:nth-child(-n+2) {
+        border-top: 0;
+      }
+
+      .table-wrap {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      h1 {
+        font-size: 23px;
+      }
+
+      .kpis,
+      .summary-list,
+      .rules-body {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi {
+        border-right: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="top">
+      <header class="hero">
+        <div>
+          <p class="eyebrow" id="modeLabel"></p>
+          <h1 id="pageTitle">Amazon SP 广告分析 Lite</h1>
+          <p class="sub" id="sourceLine"></p>
+        </div>
+        <div class="meta-pills" id="metaPills"></div>
+      </header>
+      <section class="kpis" id="kpis"></section>
+    </section>
+
+    <section class="notice" id="notice" hidden></section>
+
+    <section class="layout">
+      <aside class="side">
+        <div class="side-head">
+          <h2>建议类型</h2>
+          <p>按处理动作切换视图</p>
+        </div>
+        <div class="summary-list" id="viewButtons"></div>
+      </aside>
+
+      <section class="workbench">
+        <div class="workbench-head">
+          <h2>操作筛选</h2>
+          <p>搜索、筛选和排序当前报告结果</p>
+        </div>
+        <section class="filters">
+          <div class="field">
+            <label for="searchInput">搜索</label>
+            <input id="searchInput" type="search" placeholder="广告活动 / 搜索词 / 投放">
+          </div>
+          <div class="field">
+            <label for="campaignSelect">广告活动</label>
+            <select id="campaignSelect"></select>
+          </div>
+          <div class="field">
+            <label for="prioritySelect">优先级</label>
+            <select id="prioritySelect"></select>
+          </div>
+          <div class="field">
+            <label for="matchSelect">匹配类型</label>
+            <select id="matchSelect"></select>
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn" id="resetFilters" type="button">重置</button>
+            <button class="btn" id="exportCsv" type="button">导出 CSV</button>
+          </div>
+        </section>
+        <section class="table-status">
+          <div class="table-title">
+            <h2 id="activeTitle"></h2>
+            <p id="activeDesc"></p>
+          </div>
+          <span class="count-badge" id="rowCount"></span>
+        </section>
+        <div class="table-wrap" id="tableWrap"></div>
+      </section>
+    </section>
+
+    <section class="rules">
+      <div class="rules-head">
+        <h2>分析规则</h2>
+        <p>Lite 版只基于搜索词报告生成建议</p>
+      </div>
+      <div class="rules-body" id="rulesBody"></div>
+    </section>
+    <div class="page-watermark" id="pageWatermark" data-brand-required="true"></div>
+  </main>
+
+  <script>
+    const DATA = {"meta": {"title": "Amazon SP 广告分析 Lite", "generated_at": "2026-05-28 20:38:37", "source_file": "演示数据", "brand": "JM｜公众号：AMZ那些事", "watermark": "JM｜公众号：AMZ那些事", "brand_guard": {"watermark": "JM｜公众号：AMZ那些事", "version": "jm-amz-ads-public-v1", "scope": "amazon-sp-ads-analysis", "algorithm": "RS256-PKCS1-v1_5", "signature": "4e3c81fa639a255ffa39c3cbfffc825768a1385a46ae827b9b9d964a2e1c878369075e3b3dac92752aa56c1f42185d42e57824bcf2c40092dc3f7db4e40ece11f065510dcdff3240cab4e436ab2fffff39cde4b250cf8dd2d6d9af156cbeb05bbc1352afe2ccf354716f5d536231c8204a5e003bad586f79efeb71f0b01b9f010a93cbb2934097951727bf0bc209a18e3578875b9c8314c29cb732a8663e2d810874cdff493d72e3498412b80904c6f8176cb31707a31a380055c40136dfe8759974998c968fa827aab6d3475db2dd15770247a454dfe60ab790f6728deba7dad00d6c006699e32b1033d780ab857dbb3231bc446902aef18f886bac73e0ac5a", "public_key": {"n": "AD898BDEFD84AC2F3AA21991267A786F9B32F87BBE5BB5F7788E6406110CE5F83FB131419BC5BD2E698C78EB1A59A04BAC8059F4BED6B3883880D9CBD185E8075C137477B63D5C277F42B06D4492F0496888DDF2A77D3FFAA0CE2BAE59E998930EEEB39D50009F5F423A3FF929B7A3FC025FF4C62ABB8B3FEFB8D6E482F69AF10C50BE9C450D57F65FBA545B58874E5AB7DD43938C02337CD3F687D368ED7460D7A752D5CF9F6D908F569F82E4B1BE9F614CE8F00384306FF5056CB2021479307DB2C7F9F87F16446DDA042FE8F5C31800F93718BC57E7DE5BCEFB496735AF39B975D436A6E8D8D10180CFE00B7273237FFE2EA2001C63BB55215FEC66356A11", "e": 65537}}, "data_mode": "演示数据", "is_demo": true, "target_acos": 0.3, "warnings": ["当前 reports/ 文件夹为空，已使用内置 Mock 数据生成演示报告。", "把真实搜索词报告放进 reports/ 后再次运行，即可切换为真实分析。"], "rules": ["否词候选：点击量 >= 10 且订单数 = 0。", "投放 Exact 候选：非 Exact 搜索词订单数 >= 2。", "降价观察候选：点击量 >= 20 且 ACoS 高于目标 ACoS 10 个百分点以上。"]}, "summary": [{"数据模式": "演示数据", "生成时间": "2026-05-28 20:38:37", "目标 ACoS": 0.3, "总展示量": 276200.0, "总点击量": 5770.0, "总花费": 3936.0, "总销售额": 16125.0, "总订单数": 532.0, "整体 ACoS": 0.2440930233, "整体 ROAS": 4.0967987805, "平均 CPC": 0.6821490468, "整体 CVR": 0.0922010399, "否词候选数量": 5, "投放 Exact 候选数量": 15, "降价观察候选数量": 4}], "negative": [{"优先级": "P1-优先否词", "广告活动名称": "Kitchen Storage Broad Expansion", "广告组名称": "Broad Scale", "客户搜索词": "cheap plastic storage box", "投放": "storage box", "匹配类型": "BROAD", "展示量": 8400, "点击量": 115, "花费": 66.0, "销售额": 0.0, "订单数": 0, "ACoS": null, "CPC": 0.5739130435, "CVR": 0.0, "建议动作": "在对应广告活动添加 Negative Exact", "原因": "点击 115 次，花费 66.00，暂无订单"}, {"优先级": "P1-优先否词", "广告活动名称": "Kitchen Storage Auto Discovery", "广告组名称": "Auto Discovery", "客户搜索词": "plastic drawer divider replacement", "投放": "loose match", "匹配类型": "AUTO", "展示量": 6100, "点击量": 90, "花费": 58.0, "销售额": 0.0, "订单数": 0, "ACoS": null, "CPC": 0.6444444444, "CVR": 0.0, "建议动作": "在对应广告活动添加 Negative Exact", "原因": "点击 90 次，花费 58.00，暂无订单"}, {"优先级": "P1-优先否词", "广告活动名称": "Bathroom Storage Auto Discovery", "广告组名称": "Auto Discovery", "客户搜索词": "cheap shower hook", "投放": "loose match", "匹配类型": "AUTO", "展示量": 5900, "点击量": 95, "花费": 48.0, "销售额": 0.0, "订单数": 0, "ACoS": null, "CPC": 0.5052631579, "CVR": 0.0, "建议动作": "在对应广告活动添加 Negative Exact", "原因": "点击 95 次，花费 48.00，暂无订单"}, {"优先级": "P1-优先否词", "广告活动名称": "Pet Grooming Auto Discovery", "广告组名称": "Auto Discovery", "客户搜索词": "pet toy replacement part", "投放": "substitutes", "匹配类型": "AUTO", "展示量": 5600, "点击量": 85, "花费": 44.0, "销售额": 0.0, "订单数": 0, "ACoS": null, "CPC": 0.5176470588, "CVR": 0.0, "建议动作": "在对应广告活动添加 Negative Exact", "原因": "点击 85 次，花费 44.00，暂无订单"}, {"优先级": "P1-优先否词", "广告活动名称": "Cable Management Auto Discovery", "广告组名称": "Auto Discovery", "客户搜索词": "paper tray replacement parts", "投放": "loose match", "匹配类型": "AUTO", "展示量": 4800, "点击量": 75, "花费": 41.0, "销售额": 0.0, "订单数": 0, "ACoS": null, "CPC": 0.5466666667, "CVR": 0.0, "建议动作": "在对应广告活动添加 Negative Exact", "原因": "点击 75 次，花费 41.00，暂无订单"}], "exact": [{"优先级": "P1-立即转移", "广告活动名称": "Kitchen Storage Broad Expansion", "广告组名称": "Broad Scale", "客户搜索词": "clear fridge organizer bins", "投放": "kitchen storage bins", "匹配类型": "BROAD", "展示量": 21400, "点击量": 480, "花费": 331.0, "销售额": 1685.0, "订单数": 56, "ACoS": 0.1964391691, "CPC": 0.6895833333, "CVR": 0.1166666667, "建议动作": "转入或新建 Manual Exact，并在来源活动添加 Negative Exact 做隔离", "原因": "非 Exact 搜索词已出 56 单，ACoS 19.6%"}, {"优先级": "P1-立即转移", "广告活动名称": "Kitchen Storage Auto Discovery", "广告组名称": "Auto Discovery", "客户搜索词": "stackable kitchen storage bins", "投放": "close match", "匹配类型": "AUTO", "展示量": 18500, "点击量": 420, "花费": 298.0, "销售额": 1540.0, "订单数": 51, "ACoS": 0.1935064935, "CPC": 0.7095238095, "CVR": 0.1214285714, "建议动作": "转入或新建 Manual Exact，并在来源活动添加 Negative Exact 做隔离", "原因": "非 Exact 搜索词已出 51 单，ACoS 19.4%"}, {"优先级": "P1-立即转移", "广告活动名称": "Kitchen Storage Broad Expansion", "广告组名称": "Broad Scale", "客户搜索词": "pantry storage containers airtight", "投放": "pantry storage containers", "匹配类型": "BROAD", "展示量": 17200, "点击量": 350, "花费": 260.0, "销售额": 1040.0, "订单数": 34, "ACoS": 0.25, "CPC": 0.7428571429, "CVR": 0.0971428571, "建议动作": "转入或新建 Manual Exact，并在来源活动添加 Negative Exact 做隔离", "原因": "非 Exact 搜索词已出 34 单，ACoS 25.0%"}, {"优先级": "P1-立即转移", "广告活动名称": "Pet Grooming Auto Discovery", "广告组名称": "Auto Discovery", "客户搜索词": "dog grooming brush for shedding", "投放": "close match", "匹配类型": "AUTO", "展示量": 19400, "点击量": 390, "花费": 255.0, "销售额": 1260.0, "订单数": 42, "ACoS": 0.2023809524, "CPC": 0.6538461538, "CVR": 0.1076923077, "建议动作": "转入或新建 Manual Exact，并在来源活动添加 Negative Exact 做隔离", "原因": "非 Exact 搜索词已出 42 单，ACoS 20.2%"}, {"优先级": "P1-立即转移", "广告活动名称": "Bathroom Storage Auto Discovery", "广告组名称": "Auto Discovery", "客户搜索词": "adhesive shower caddy", "投放": "close match", "匹配类型": "AUTO", "展示量": 18300, "点击量": 380, "花费": 249.0, "销售额": 1180.0, "订单数": 39, "ACoS": 0.2110169492, "CPC": 0.6552631579, "CVR": 0.1026315789, "建议动作": "转入或新建 Manual Exact，并在来源活动添加 Negative Exact 做隔离", "原因": "非 Exact 搜索词已出 39 单，ACoS 21.1%"}, {"优先级": "P1-立即转移", "广告活动名称": "Cable Management Auto Discovery", "广告组名称": "Auto Discovery", "客户搜索词": "desk cable management tray", "投放": "close match", "匹配类型": "AUTO", "展示量": 15600, "点击量": 330, "花费": 238.0, "销售额": 1130.0, "订单数": 38, "ACoS": 0.210619469, "CPC": 0.7212121212, "CVR": 0.1151515152, "建议动作": "转入或新建 Manual Exact，并在来源活动添加 Negative Exact 做隔离", "原因": "非 Exact 搜索词已出 38 单，ACoS 21.1%"}, {"优先级": "P1-立即转移", "广告活动名称": "Bathroom Storage Broad Expansion", "广告组名称": "Broad Scale", "客户搜索词": "rustproof shower caddy", "投放": "shower caddy", "匹配类型": "BROAD", "展示量": 16200, "点击量": 340, "花费": 236.0, "销售额": 980.0, "订单数": 32, "ACoS": 0.2408163265, "CPC": 0.6941176471, "CVR": 0.0941176471, "建议动作": "转入或新建 Manual Exact，并在来源活动添加 Negative Exact 做隔离", "原因": "非 Exact 搜索词已出 32 单，ACoS 24.1%"}, {"优先级": "P1-立即转移", "广告活动名称": "Pet Grooming Broad Expansion", "广告组名称": "Broad Scale", "客户搜索词": "pet grooming brush", "投放": "pet grooming brush", "匹配类型": "BROAD", "展示量": 16800, "点击量": 340, "花费": 232.0, "销售额": 1010.0, "订单数": 34, "ACoS": 0.2297029703, "CPC": 0.6823529412, "CVR": 0.1, "建议动作": "转入或新建 Manual Exact，并在来源活动添加 Negative Exact 做隔离", "原因": "非 Exact 搜索词已出 34 单，ACoS 23.0%"}, {"优先级": "P1-立即转移", "广告活动名称": "Cable Management Broad Expansion", "广告组名称": "Broad Scale", "客户搜索词": "under desk cable tray", "投放": "cable tray", "匹配类型": "BROAD", "展示量": 12100, "点击量": 280, "花费": 198.0, "销售额": 820.0, "订单数": 27, "ACoS": 0.2414634146, "CPC": 0.7071428571, "CVR": 0.0964285714, "建议动作": "转入或新建 Manual Exact，并在来源活动添加 Negative Exact 做隔离", "原因": "非 Exact 搜索词已出 27 单，ACoS 24.1%"}, {"优先级": "P1-立即转移", "广告活动名称": "Bathroom Storage Phrase Test", "广告组名称": "Phrase Test", "客户搜索词": "bathroom wall shelf", "投放": "bathroom wall shelf", "匹配类型": "PHRASE", "展示量": 11000, "点击量": 240, "花费": 178.0, "销售额": 680.0, "订单数": 22, "ACoS": 0.2617647059, "CPC": 0.7416666667, "CVR": 0.0916666667, "建议动作": "转入或新建 Manual Exact，并在来源活动添加 Negative Exact 做隔离", "原因": "非 Exact 搜索词已出 22 单，ACoS 26.2%"}, {"优先级": "P1-立即转移", "广告活动名称": "Pet Grooming Phrase Test", "广告组名称": "Phrase Test", "客户搜索词": "cat deshedding comb", "投放": "cat grooming comb", "匹配类型": "PHRASE", "展示量": 10300, "点击量": 210, "花费": 146.0, "销售额": 610.0, "订单数": 20, "ACoS": 0.2393442623, "CPC": 0.6952380952, "CVR": 0.0952380952, "建议动作": "转入或新建 Manual Exact，并在来源活动添加 Negative Exact 做隔离", "原因": "非 Exact 搜索词已出 20 单，ACoS 23.9%"}, {"优先级": "P2-本周转移", "广告活动名称": "Kitchen Storage Phrase Test", "广告组名称": "Phrase Test", "客户搜索词": "under sink organizer rack", "投放": "under sink organizer", "匹配类型": "PHRASE", "展示量": 9800, "点击量": 240, "花费": 202.0, "销售额": 420.0, "订单数": 14, "ACoS": 0.480952381, "CPC": 0.8416666667, "CVR": 0.0583333333, "建议动作": "转入或新建 Manual Exact，并在来源活动添加 Negative Exact 做隔离", "原因": "非 Exact 搜索词已出 14 单，ACoS 48.1%"}, {"优先级": "P2-本周转移", "广告活动名称": "Bathroom Storage Broad Expansion", "广告组名称": "Broad Scale", "客户搜索词": "corner shower shelf no drill", "投放": "corner shower shelf", "匹配类型": "BROAD", "展示量": 10500, "点击量": 235, "花费": 194.0, "销售额": 430.0, "订单数": 14, "ACoS": 0.4511627907, "CPC": 0.8255319149, "CVR": 0.0595744681, "建议动作": "转入或新建 Manual Exact，并在来源活动添加 Negative Exact 做隔离", "原因": "非 Exact 搜索词已出 14 单，ACoS 45.1%"}, {"优先级": "P2-本周转移", "广告活动名称": "Pet Grooming Phrase Test", "广告组名称": "Phrase Test", "客户搜索词": "dog nail grinder quiet", "投放": "dog nail grinder", "匹配类型": "PHRASE", "展示量": 9800, "点击量": 220, "花费": 176.0, "销售额": 380.0, "订单数": 12, "ACoS": 0.4631578947, "CPC": 0.8, "CVR": 0.0545454545, "建议动作": "转入或新建 Manual Exact，并在来源活动添加 Negative Exact 做隔离", "原因": "非 Exact 搜索词已出 12 单，ACoS 46.3%"}, {"优先级": "P2-本周转移", "广告活动名称": "Cable Management Phrase Test", "广告组名称": "Phrase Test", "客户搜索词": "office drawer organizer small", "投放": "office drawer organizer", "匹配类型": "PHRASE", "展示量": 9200, "点击量": 210, "花费": 174.0, "销售额": 360.0, "订单数": 12, "ACoS": 0.4833333333, "CPC": 0.8285714286, "CVR": 0.0571428571, "建议动作": "转入或新建 Manual Exact，并在来源活动添加 Negative Exact 做隔离", "原因": "非 Exact 搜索词已出 12 单，ACoS 48.3%"}], "bid_down": [{"优先级": "P2-降价观察", "广告活动名称": "Kitchen Storage Phrase Test", "广告组名称": "Phrase Test", "客户搜索词": "under sink organizer rack", "投放": "under sink organizer", "匹配类型": "PHRASE", "展示量": 9800, "点击量": 240, "花费": 202.0, "销售额": 420.0, "订单数": 14, "ACoS": 0.480952381, "CPC": 0.8416666667, "CVR": 0.0583333333, "建议动作": "降低来源投放出价 10% 到 30%，下轮报告继续观察", "原因": "ACoS 48.1% 高于目标 30.0%"}, {"优先级": "P2-降价观察", "广告活动名称": "Bathroom Storage Broad Expansion", "广告组名称": "Broad Scale", "客户搜索词": "corner shower shelf no drill", "投放": "corner shower shelf", "匹配类型": "BROAD", "展示量": 10500, "点击量": 235, "花费": 194.0, "销售额": 430.0, "订单数": 14, "ACoS": 0.4511627907, "CPC": 0.8255319149, "CVR": 0.0595744681, "建议动作": "降低来源投放出价 10% 到 30%，下轮报告继续观察", "原因": "ACoS 45.1% 高于目标 30.0%"}, {"优先级": "P2-降价观察", "广告活动名称": "Pet Grooming Phrase Test", "广告组名称": "Phrase Test", "客户搜索词": "dog nail grinder quiet", "投放": "dog nail grinder", "匹配类型": "PHRASE", "展示量": 9800, "点击量": 220, "花费": 176.0, "销售额": 380.0, "订单数": 12, "ACoS": 0.4631578947, "CPC": 0.8, "CVR": 0.0545454545, "建议动作": "降低来源投放出价 10% 到 30%，下轮报告继续观察", "原因": "ACoS 46.3% 高于目标 30.0%"}, {"优先级": "P2-降价观察", "广告活动名称": "Cable Management Phrase Test", "广告组名称": "Phrase Test", "客户搜索词": "office drawer organizer small", "投放": "office drawer organizer", "匹配类型": "PHRASE", "展示量": 9200, "点击量": 210, "花费": 174.0, "销售额": 360.0, "订单数": 12, "ACoS": 0.4833333333, "CPC": 0.8285714286, "CVR": 0.0571428571, "建议动作": "降低来源投放出价 10% 到 30%，下轮报告继续观察", "原因": "ACoS 48.3% 高于目标 30.0%"}], "all_search_terms": [{"广告活动名称": "Kitchen Storage Broad Expansion", "广告组名称": "Broad Scale", "投放": "kitchen storage bins", "匹配类型": "BROAD", "客户搜索词": "clear fridge organizer bins", "展示量": 21400, "点击量": 480, "花费": 331.0, "销售额": 1685.0, "订单数": 56, "ACoS": 0.1964391691, "ROAS": 5.0906344411, "CPC": 0.6895833333, "CVR": 0.1166666667, "建议状态": "观察"}, {"广告活动名称": "Kitchen Storage Auto Discovery", "广告组名称": "Auto Discovery", "投放": "close match", "匹配类型": "AUTO", "客户搜索词": "stackable kitchen storage bins", "展示量": 18500, "点击量": 420, "花费": 298.0, "销售额": 1540.0, "订单数": 51, "ACoS": 0.1935064935, "ROAS": 5.1677852349, "CPC": 0.7095238095, "CVR": 0.1214285714, "建议状态": "观察"}, {"广告活动名称": "Kitchen Storage Broad Expansion", "广告组名称": "Broad Scale", "投放": "pantry storage containers", "匹配类型": "BROAD", "客户搜索词": "pantry storage containers airtight", "展示量": 17200, "点击量": 350, "花费": 260.0, "销售额": 1040.0, "订单数": 34, "ACoS": 0.25, "ROAS": 4.0, "CPC": 0.7428571429, "CVR": 0.0971428571, "建议状态": "观察"}, {"广告活动名称": "Pet Grooming Auto Discovery", "广告组名称": "Auto Discovery", "投放": "close match", "匹配类型": "AUTO", "客户搜索词": "dog grooming brush for shedding", "展示量": 19400, "点击量": 390, "花费": 255.0, "销售额": 1260.0, "订单数": 42, "ACoS": 0.2023809524, "ROAS": 4.9411764706, "CPC": 0.6538461538, "CVR": 0.1076923077, "建议状态": "观察"}, {"广告活动名称": "Bathroom Storage Auto Discovery", "广告组名称": "Auto Discovery", "投放": "close match", "匹配类型": "AUTO", "客户搜索词": "adhesive shower caddy", "展示量": 18300, "点击量": 380, "花费": 249.0, "销售额": 1180.0, "订单数": 39, "ACoS": 0.2110169492, "ROAS": 4.7389558233, "CPC": 0.6552631579, "CVR": 0.1026315789, "建议状态": "观察"}, {"广告活动名称": "Cable Management Auto Discovery", "广告组名称": "Auto Discovery", "投放": "close match", "匹配类型": "AUTO", "客户搜索词": "desk cable management tray", "展示量": 15600, "点击量": 330, "花费": 238.0, "销售额": 1130.0, "订单数": 38, "ACoS": 0.210619469, "ROAS": 4.7478991597, "CPC": 0.7212121212, "CVR": 0.1151515152, "建议状态": "观察"}, {"广告活动名称": "Bathroom Storage Broad Expansion", "广告组名称": "Broad Scale", "投放": "shower caddy", "匹配类型": "BROAD", "客户搜索词": "rustproof shower caddy", "展示量": 16200, "点击量": 340, "花费": 236.0, "销售额": 980.0, "订单数": 32, "ACoS": 0.2408163265, "ROAS": 4.1525423729, "CPC": 0.6941176471, "CVR": 0.0941176471, "建议状态": "观察"}, {"广告活动名称": "Pet Grooming Broad Expansion", "广告组名称": "Broad Scale", "投放": "pet grooming brush", "匹配类型": "BROAD", "客户搜索词": "pet grooming brush", "展示量": 16800, "点击量": 340, "花费": 232.0, "销售额": 1010.0, "订单数": 34, "ACoS": 0.2297029703, "ROAS": 4.3534482759, "CPC": 0.6823529412, "CVR": 0.1, "建议状态": "观察"}, {"广告活动名称": "Kitchen Storage Phrase Test", "广告组名称": "Phrase Test", "投放": "under sink organizer", "匹配类型": "PHRASE", "客户搜索词": "under sink organizer rack", "展示量": 9800, "点击量": 240, "花费": 202.0, "销售额": 420.0, "订单数": 14, "ACoS": 0.480952381, "ROAS": 2.0792079208, "CPC": 0.8416666667, "CVR": 0.0583333333, "建议状态": "观察"}, {"广告活动名称": "Cable Management Broad Expansion", "广告组名称": "Broad Scale", "投放": "cable tray", "匹配类型": "BROAD", "客户搜索词": "under desk cable tray", "展示量": 12100, "点击量": 280, "花费": 198.0, "销售额": 820.0, "订单数": 27, "ACoS": 0.2414634146, "ROAS": 4.1414141414, "CPC": 0.7071428571, "CVR": 0.0964285714, "建议状态": "观察"}, {"广告活动名称": "Bathroom Storage Broad Expansion", "广告组名称": "Broad Scale", "投放": "corner shower shelf", "匹配类型": "BROAD", "客户搜索词": "corner shower shelf no drill", "展示量": 10500, "点击量": 235, "花费": 194.0, "销售额": 430.0, "订单数": 14, "ACoS": 0.4511627907, "ROAS": 2.2164948454, "CPC": 0.8255319149, "CVR": 0.0595744681, "建议状态": "观察"}, {"广告活动名称": "Bathroom Storage Phrase Test", "广告组名称": "Phrase Test", "投放": "bathroom wall shelf", "匹配类型": "PHRASE", "客户搜索词": "bathroom wall shelf", "展示量": 11000, "点击量": 240, "花费": 178.0, "销售额": 680.0, "订单数": 22, "ACoS": 0.2617647059, "ROAS": 3.8202247191, "CPC": 0.7416666667, "CVR": 0.0916666667, "建议状态": "观察"}, {"广告活动名称": "Pet Grooming Phrase Test", "广告组名称": "Phrase Test", "投放": "dog nail grinder", "匹配类型": "PHRASE", "客户搜索词": "dog nail grinder quiet", "展示量": 9800, "点击量": 220, "花费": 176.0, "销售额": 380.0, "订单数": 12, "ACoS": 0.4631578947, "ROAS": 2.1590909091, "CPC": 0.8, "CVR": 0.0545454545, "建议状态": "观察"}, {"广告活动名称": "Cable Management Phrase Test", "广告组名称": "Phrase Test", "投放": "office drawer organizer", "匹配类型": "PHRASE", "客户搜索词": "office drawer organizer small", "展示量": 9200, "点击量": 210, "花费": 174.0, "销售额": 360.0, "订单数": 12, "ACoS": 0.4833333333, "ROAS": 2.0689655172, "CPC": 0.8285714286, "CVR": 0.0571428571, "建议状态": "观察"}, {"广告活动名称": "Pet Grooming Phrase Test", "广告组名称": "Phrase Test", "投放": "cat grooming comb", "匹配类型": "PHRASE", "客户搜索词": "cat deshedding comb", "展示量": 10300, "点击量": 210, "花费": 146.0, "销售额": 610.0, "订单数": 20, "ACoS": 0.2393442623, "ROAS": 4.1780821918, "CPC": 0.6952380952, "CVR": 0.0952380952, "建议状态": "观察"}, {"广告活动名称": "Kitchen Storage Exact Core", "广告组名称": "Exact Core", "投放": "clear fridge organizer bins", "匹配类型": "EXACT", "客户搜索词": "clear fridge organizer bins", "展示量": 7600, "点击量": 180, "花费": 92.0, "销售额": 760.0, "订单数": 25, "ACoS": 0.1210526316, "ROAS": 8.2608695652, "CPC": 0.5111111111, "CVR": 0.1388888889, "建议状态": "观察"}, {"广告活动名称": "Pet Grooming Exact Core", "广告组名称": "Exact Core", "投放": "dog grooming brush for shedding", "匹配类型": "EXACT", "客户搜索词": "dog grooming brush for shedding", "展示量": 8200, "点击量": 165, "花费": 78.0, "销售额": 680.0, "订单数": 22, "ACoS": 0.1147058824, "ROAS": 8.7179487179, "CPC": 0.4727272727, "CVR": 0.1333333333, "建议状态": "观察"}, {"广告活动名称": "Bathroom Storage Exact Core", "广告组名称": "Exact Core", "投放": "adhesive shower caddy", "匹配类型": "EXACT", "客户搜索词": "adhesive shower caddy", "展示量": 7200, "点击量": 155, "花费": 72.0, "销售额": 600.0, "订单数": 20, "ACoS": 0.12, "ROAS": 8.3333333333, "CPC": 0.464516129, "CVR": 0.1290322581, "建议状态": "观察"}, {"广告活动名称": "Cable Management Exact Core", "广告组名称": "Exact Core", "投放": "under desk cable tray", "匹配类型": "EXACT", "客户搜索词": "under desk cable tray", "展示量": 6300, "点击量": 145, "花费": 70.0, "销售额": 560.0, "订单数": 18, "ACoS": 0.125, "ROAS": 8.0, "CPC": 0.4827586207, "CVR": 0.124137931, "建议状态": "观察"}, {"广告活动名称": "Kitchen Storage Broad Expansion", "广告组名称": "Broad Scale", "投放": "storage box", "匹配类型": "BROAD", "客户搜索词": "cheap plastic storage box", "展示量": 8400, "点击量": 115, "花费": 66.0, "销售额": 0.0, "订单数": 0, "ACoS": null, "ROAS": 0.0, "CPC": 0.5739130435, "CVR": 0.0, "建议状态": "观察"}, {"广告活动名称": "Kitchen Storage Auto Discovery", "广告组名称": "Auto Discovery", "投放": "loose match", "匹配类型": "AUTO", "客户搜索词": "plastic drawer divider replacement", "展示量": 6100, "点击量": 90, "花费": 58.0, "销售额": 0.0, "订单数": 0, "ACoS": null, "ROAS": 0.0, "CPC": 0.6444444444, "CVR": 0.0, "建议状态": "观察"}, {"广告活动名称": "Bathroom Storage Auto Discovery", "广告组名称": "Auto Discovery", "投放": "loose match", "匹配类型": "AUTO", "客户搜索词": "cheap shower hook", "展示量": 5900, "点击量": 95, "花费": 48.0, "销售额": 0.0, "订单数": 0, "ACoS": null, "ROAS": 0.0, "CPC": 0.5052631579, "CVR": 0.0, "建议状态": "观察"}, {"广告活动名称": "Pet Grooming Auto Discovery", "广告组名称": "Auto Discovery", "投放": "substitutes", "匹配类型": "AUTO", "客户搜索词": "pet toy replacement part", "展示量": 5600, "点击量": 85, "花费": 44.0, "销售额": 0.0, "订单数": 0, "ACoS": null, "ROAS": 0.0, "CPC": 0.5176470588, "CVR": 0.0, "建议状态": "观察"}, {"广告活动名称": "Cable Management Auto Discovery", "广告组名称": "Auto Discovery", "投放": "loose match", "匹配类型": "AUTO", "客户搜索词": "paper tray replacement parts", "展示量": 4800, "点击量": 75, "花费": 41.0, "销售额": 0.0, "订单数": 0, "ACoS": null, "ROAS": 0.0, "CPC": 0.5466666667, "CVR": 0.0, "建议状态": "观察"}]};
+    const views = [
+      { id: "all", title: "全部建议", shortTitle: "全部", dot: "detail", desc: "合并展示否词、投放 Exact 和降价观察建议" },
+      { id: "negative", title: "否词候选", shortTitle: "否词", dot: "neg", desc: "点击较多但暂无订单，建议按广告活动添加 Negative Exact" },
+      { id: "exact", title: "投放 Exact 候选", shortTitle: "投放转移", dot: "exact", desc: "非 Exact 搜索词已经出单，建议转入 Manual Exact" },
+      { id: "bid_down", title: "降价观察候选", shortTitle: "降价", dot: "bid", desc: "有订单但 ACoS 明显高于目标，建议先降低来源投放出价并观察" },
+      { id: "detail", title: "搜索词明细", shortTitle: "明细", dot: "detail", desc: "清洗并汇总后的搜索词数据" }
+    ];
+
+    const actionColumns = [
+      ["类型", "type"],
+      ["优先级", "优先级"],
+      ["广告活动名称", "广告活动名称"],
+      ["广告组名称", "广告组名称"],
+      ["客户搜索词", "客户搜索词"],
+      ["投放", "投放"],
+      ["匹配类型", "匹配类型"],
+      ["点击量", "点击量", "num"],
+      ["花费", "花费", "money"],
+      ["销售额", "销售额", "money"],
+      ["订单数", "订单数", "num"],
+      ["ACoS", "ACoS", "pct"],
+      ["建议动作", "建议动作"],
+      ["原因", "原因"]
+    ];
+
+    const detailColumns = [
+      ["广告活动名称", "广告活动名称"],
+      ["广告组名称", "广告组名称"],
+      ["客户搜索词", "客户搜索词"],
+      ["投放", "投放"],
+      ["匹配类型", "匹配类型"],
+      ["展示量", "展示量", "num"],
+      ["点击量", "点击量", "num"],
+      ["花费", "花费", "money"],
+      ["销售额", "销售额", "money"],
+      ["订单数", "订单数", "num"],
+      ["ACoS", "ACoS", "pct"],
+      ["CPC", "CPC", "money"],
+      ["CVR", "CVR", "pct"]
+    ];
+
+    const state = {
+      view: "all",
+      query: "",
+      campaign: "全部",
+      priority: "全部",
+      match: "全部"
+    };
+
+    const typedActions = [
+      ...tagRows(DATA.negative || [], "negative", "否词候选"),
+      ...tagRows(DATA.exact || [], "exact", "投放 Exact"),
+      ...tagRows(DATA.bid_down || [], "bid_down", "降价观察")
+    ];
+
+    function tagRows(rows, type, label) {
+      return rows.map((row) => ({ ...row, type, typeLabel: label }));
+    }
+
+    const SHA256_DER_PREFIX = "3031300d060960864801650304020105000420";
+
+    function cleanHex(value) {
+      return String(value || "").replace(/[^0-9a-f]/gi, "").toLowerCase();
+    }
+
+    function bytesToHex(bytes) {
+      return Array.from(bytes).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    function modPow(base, exponent, modulus) {
+      if (modulus === 1n) return 0n;
+      let result = 1n;
+      let current = base % modulus;
+      let power = exponent;
+      while (power > 0n) {
+        if (power % 2n === 1n) result = (result * current) % modulus;
+        power = power / 2n;
+        current = (current * current) % modulus;
+      }
+      return result;
+    }
+
+    async function sha256Hex(message) {
+      if (!window.crypto || !window.crypto.subtle) return "";
+      const bytes = new TextEncoder().encode(message);
+      const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+      return bytesToHex(new Uint8Array(digest));
+    }
+
+    function expectedWatermark() {
+      const meta = DATA.meta || {};
+      const guard = meta.brand_guard || {};
+      return text(guard.watermark || meta.watermark || meta.brand || "JM｜公众号：AMZ那些事");
+    }
+
+    async function verifyBrandSignature() {
+      const meta = DATA.meta || {};
+      const guard = meta.brand_guard || {};
+      const publicKey = guard.public_key || {};
+      const watermark = expectedWatermark();
+      if (!watermark || text(meta.brand) !== watermark || text(meta.watermark) !== watermark || text(guard.watermark) !== watermark) return false;
+
+      const modulusHex = cleanHex(publicKey.n);
+      const signatureHex = cleanHex(guard.signature);
+      const exponent = BigInt(publicKey.e || 0);
+      if (!modulusHex || !signatureHex || exponent <= 0n || !guard.version || !guard.scope) return false;
+
+      const hashHex = await sha256Hex([guard.version, guard.scope, watermark].join("|"));
+      if (!hashHex) return false;
+
+      const digestInfo = SHA256_DER_PREFIX + hashHex;
+      const keyHexLength = modulusHex.length;
+      const paddingHexLength = keyHexLength - digestInfo.length - 6;
+      if (paddingHexLength < 16 || paddingHexLength % 2 !== 0) return false;
+
+      const expected = "0001" + "ff".repeat(paddingHexLength / 2) + "00" + digestInfo;
+      const actual = modPow(BigInt("0x" + signatureHex), exponent, BigInt("0x" + modulusHex))
+        .toString(16)
+        .padStart(keyHexLength, "0");
+      return actual.toLowerCase() === expected.toLowerCase();
+    }
+
+    function watermarkElementOk() {
+      const watermark = document.getElementById("pageWatermark");
+      if (!watermark) return false;
+      const style = window.getComputedStyle(watermark);
+      const opacity = Number(style.opacity);
+      return watermark.textContent.trim() === expectedWatermark()
+        && style.display !== "none"
+        && style.visibility !== "hidden"
+        && (Number.isNaN(opacity) || opacity > 0.05)
+        && watermark.offsetWidth > 0
+        && watermark.offsetHeight > 0;
+    }
+
+    function showBrandTamper(message) {
+      document.body.classList.add("brand-tampered");
+      const watermark = document.getElementById("pageWatermark");
+      if (watermark) watermark.textContent = "来源水印校验失败";
+      if (!document.getElementById("brandAlert")) {
+        const alert = document.createElement("div");
+        alert.id = "brandAlert";
+        alert.className = "brand-alert";
+        document.body.appendChild(alert);
+      }
+      document.getElementById("brandAlert").textContent = message;
+    }
+
+    async function enforceBrandGuard() {
+      const valid = await verifyBrandSignature();
+      if (!valid || !watermarkElementOk()) {
+        showBrandTamper("来源水印被修改或删除，当前报告已触发校验提醒。请使用原始项目文件重新生成。");
+      }
+    }
+
+    function h(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function text(value) {
+      return value == null ? "" : String(value);
+    }
+
+    function number(value) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    function fmtNum(value) {
+      const parsed = number(value);
+      return parsed == null ? "-" : parsed.toLocaleString(undefined, { maximumFractionDigits: 0 });
+    }
+
+    function fmtMoney(value) {
+      const parsed = number(value);
+      return parsed == null ? "-" : "$" + parsed.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtPct(value) {
+      const parsed = number(value);
+      return parsed == null ? "-" : (parsed * 100).toFixed(1) + "%";
+    }
+
+    function rowsForView(view) {
+      if (view === "all") return typedActions;
+      if (view === "detail") return DATA.all_search_terms || [];
+      return typedActions.filter((row) => row.type === view);
+    }
+
+    function currentView() {
+      return views.find((view) => view.id === state.view) || views[0];
+    }
+
+    function rowMatches(row) {
+      if (state.campaign !== "全部" && row["广告活动名称"] !== state.campaign) return false;
+      if (state.priority !== "全部" && text(row["优先级"]) !== state.priority) return false;
+      if (state.match !== "全部" && text(row["匹配类型"]) !== state.match) return false;
+      if (!state.query) return true;
+      const haystack = [
+        row.typeLabel,
+        row["优先级"],
+        row["广告活动名称"],
+        row["广告组名称"],
+        row["客户搜索词"],
+        row["投放"],
+        row["匹配类型"],
+        row["建议动作"],
+        row["原因"]
+      ].map(text).join(" ").toLowerCase();
+      return haystack.includes(state.query.toLowerCase());
+    }
+
+    function filteredRows() {
+      return rowsForView(state.view)
+        .filter(rowMatches)
+        .slice()
+        .sort((a, b) => {
+          const priority = priorityRank(a["优先级"]) - priorityRank(b["优先级"]);
+          if (priority !== 0) return priority;
+          return (number(b["花费"]) || 0) - (number(a["花费"]) || 0);
+        });
+    }
+
+    function priorityRank(value) {
+      const priority = text(value);
+      if (priority.startsWith("P1")) return 1;
+      if (priority.startsWith("P2")) return 2;
+      if (priority.startsWith("P3")) return 3;
+      return 9;
+    }
+
+    function renderHeader() {
+      const meta = DATA.meta || {};
+      const summary = (DATA.summary || [])[0] || {};
+      document.title = meta.title || "Amazon SP 广告分析 Lite";
+      document.getElementById("pageTitle").textContent = meta.title || "Amazon SP 广告分析 Lite";
+      const modeLabel = document.getElementById("modeLabel");
+      modeLabel.textContent = "";
+      modeLabel.hidden = true;
+      document.getElementById("sourceLine").textContent = "数据源：" + text(meta.source_file) + " ｜ 生成时间：" + text(meta.generated_at);
+      document.getElementById("metaPills").innerHTML = [
+        ["", "目标 ACoS " + fmtPct(meta.target_acos)],
+        ["", "搜索词 " + fmtNum((DATA.all_search_terms || []).length)],
+        ["", expectedWatermark()]
+      ].map(([cls, label]) => '<span class="pill ' + cls + '">' + h(label) + '</span>').join("");
+      const watermark = document.getElementById("pageWatermark");
+      if (watermark) watermark.textContent = expectedWatermark();
+
+      const kpis = [
+        ["总花费", fmtMoney(summary["总花费"])],
+        ["总销售额", fmtMoney(summary["总销售额"])],
+        ["总订单数", fmtNum(summary["总订单数"])],
+        ["整体 ACoS", fmtPct(summary["整体 ACoS"])],
+        ["否词候选", fmtNum(summary["否词候选数量"])],
+        ["投放 Exact", fmtNum(summary["投放 Exact 候选数量"])],
+        ["降价观察", fmtNum(summary["降价观察候选数量"])],
+        ["平均 CPC", fmtMoney(summary["平均 CPC"])]
+      ];
+      document.getElementById("kpis").innerHTML = kpis.map(([label, value]) => '<article class="kpi"><span>' + h(label) + '</span><strong>' + h(value) + '</strong></article>').join("");
+
+      const warnings = meta.warnings || [];
+      const notice = document.getElementById("notice");
+      if (warnings.length) {
+        notice.hidden = false;
+        notice.innerHTML = '<strong>提示</strong><ul>' + warnings.map((warning) => '<li>' + h(warning) + '</li>').join("") + '</ul>';
+      } else {
+        notice.hidden = true;
+        notice.innerHTML = "";
+      }
+
+      document.getElementById("rulesBody").innerHTML = (meta.rules || []).map((rule) => '<article class="rule-card">' + h(rule) + '</article>').join("");
+    }
+
+    function renderViewButtons() {
+      document.getElementById("viewButtons").innerHTML = views.map((view) => {
+        const count = rowsForView(view.id).length;
+        return '<button class="summary-button ' + (state.view === view.id ? "active" : "") + '" type="button" data-view="' + h(view.id) + '">' +
+          '<span class="summary-title"><i class="dot ' + h(view.dot) + '"></i>' + h(view.shortTitle) + '</span>' +
+          '<span>' + h(fmtNum(count)) + '</span>' +
+          '</button>';
+      }).join("");
+      document.querySelectorAll("[data-view]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.view = button.dataset.view;
+          state.priority = "全部";
+          render();
+        });
+      });
+    }
+
+    function renderFilters() {
+      const allRows = rowsForView(state.view);
+      fillSelect("campaignSelect", ["全部", ...unique(allRows.map((row) => row["广告活动名称"]))], state.campaign);
+      fillSelect("prioritySelect", ["全部", ...unique(allRows.map((row) => row["优先级"]).filter(Boolean))], state.priority);
+      fillSelect("matchSelect", ["全部", ...unique(allRows.map((row) => row["匹配类型"]).filter(Boolean))], state.match);
+      document.getElementById("searchInput").value = state.query;
+    }
+
+    function fillSelect(id, options, selected) {
+      const select = document.getElementById(id);
+      if (!options.includes(selected)) selected = "全部";
+      select.innerHTML = options.map((option) => '<option value="' + h(option) + '" ' + (option === selected ? "selected" : "") + '>' + h(option) + '</option>').join("");
+    }
+
+    function unique(values) {
+      return [...new Set(values.map(text).filter(Boolean))].sort((a, b) => a.localeCompare(b, "zh-Hans-CN"));
+    }
+
+    function renderTable() {
+      const view = currentView();
+      const rows = filteredRows();
+      const columns = state.view === "detail" ? detailColumns : actionColumns;
+      document.getElementById("activeTitle").textContent = view.title;
+      document.getElementById("activeDesc").textContent = view.desc;
+      document.getElementById("rowCount").textContent = fmtNum(rows.length) + " 条";
+
+      if (!rows.length) {
+        document.getElementById("tableWrap").innerHTML = '<div class="empty">当前筛选下没有结果</div>';
+        return;
+      }
+
+      const tableClass = state.view === "detail" ? "detail-table" : "action-table";
+      const head = columns.map(([label,, kind]) => '<th class="' + (kind ? "num" : "") + '">' + h(label) + '</th>').join("");
+      const body = rows.map((row) => renderRow(row, columns)).join("");
+      document.getElementById("tableWrap").innerHTML = '<table class="' + tableClass + '"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table>';
+    }
+
+    function renderRow(row, columns) {
+      const priority = text(row["优先级"]);
+      const rowClass = priority.startsWith("P1") ? "is-p1" : priority.startsWith("P2") ? "is-p2" : "";
+      const cells = columns.map(([label, key, kind]) => {
+        let value = row[key];
+        if (key === "type") value = '<span class="type-chip ' + h(row.type) + '">' + h(row.typeLabel) + '</span>';
+        else if (key === "优先级" && value) value = '<span class="priority-chip ' + priorityClass(value) + '">' + h(value) + '</span>';
+        else if (kind === "money") value = h(fmtMoney(value));
+        else if (kind === "pct") value = h(fmtPct(value));
+        else if (kind === "num") value = h(fmtNum(value));
+        else value = h(value);
+        return '<td class="' + (kind ? "num" : "") + '">' + value + '</td>';
+      }).join("");
+      return '<tr class="' + rowClass + '">' + cells + '</tr>';
+    }
+
+    function priorityClass(value) {
+      const priority = text(value);
+      if (priority.startsWith("P1")) return "p1";
+      if (priority.startsWith("P2")) return "p2";
+      return "p3";
+    }
+
+    function downloadCsv() {
+      const rows = filteredRows();
+      const columns = state.view === "detail" ? detailColumns : actionColumns;
+      const csvRows = [
+        columns.map(([label]) => label),
+        ...rows.map((row) => columns.map(([, key]) => {
+          if (key === "type") return row.typeLabel || "";
+          return row[key] ?? "";
+        }))
+      ];
+      const csv = csvRows.map((row) => row.map(csvCell).join(",")).join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "amazon-sp-lite-" + state.view + ".csv";
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function csvCell(value) {
+      const textValue = text(value).replace(/"/g, '""');
+      return '"' + textValue + '"';
+    }
+
+    function render() {
+      renderViewButtons();
+      renderFilters();
+      renderTable();
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (event) => {
+      state.query = event.target.value.trim();
+      renderTable();
+    });
+    document.getElementById("campaignSelect").addEventListener("change", (event) => {
+      state.campaign = event.target.value;
+      renderTable();
+    });
+    document.getElementById("prioritySelect").addEventListener("change", (event) => {
+      state.priority = event.target.value;
+      renderTable();
+    });
+    document.getElementById("matchSelect").addEventListener("change", (event) => {
+      state.match = event.target.value;
+      renderTable();
+    });
+    document.getElementById("resetFilters").addEventListener("click", () => {
+      state.query = "";
+      state.campaign = "全部";
+      state.priority = "全部";
+      state.match = "全部";
+      render();
+    });
+    document.getElementById("exportCsv").addEventListener("click", downloadCsv);
+
+    renderHeader();
+    render();
+    enforceBrandGuard();
+    window.setInterval(enforceBrandGuard, 2000);
+  </script>
+</body>
+</html>
