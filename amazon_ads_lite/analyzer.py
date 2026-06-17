@@ -12,7 +12,7 @@ from .brand_guard import BRAND_WATERMARK, assert_brand_intact, brand_payload
 @dataclass(frozen=True)
 class AnalysisConfig:
     target_acos: float = 0.30
-    title: str = "Amazon SP 广告分析 Lite"
+    title: str = "Amazon SP HCH 广告分析"
     negative_clicks: int = 10
     exact_orders: int = 2
     bid_clicks: int = 20
@@ -51,6 +51,7 @@ REQUIRED_COLUMNS = [
 
 ACTION_COLUMNS = [
     "优先级",
+    "广告组合名称",
     "广告活动名称",
     "广告组名称",
     "客户搜索词",
@@ -142,7 +143,7 @@ def to_number(series: pd.Series) -> pd.Series:
 
 def build_search_term_view(df: pd.DataFrame) -> pd.DataFrame:
     grouped = (
-        df.groupby(["广告活动名称", "广告组名称", "投放", "匹配类型", "客户搜索词"], dropna=False)
+        df.groupby(["广告组合名称", "广告活动名称", "广告组名称", "投放", "匹配类型", "客户搜索词"], dropna=False)
         .agg(
             展示量=("展示量", "sum"),
             点击量=("点击量", "sum"),

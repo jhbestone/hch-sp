@@ -23,11 +23,11 @@ except ModuleNotFoundError as exc:
 
 def parse_args() -> argparse.Namespace:
     base_dir = Path(__file__).resolve().parent
-    parser = argparse.ArgumentParser(description="分析 Amazon SP 搜索词报告并生成 Lite 分析结果。")
+    parser = argparse.ArgumentParser(description="分析 Amazon SP 搜索词报告并生成可视化分析结果。")
     parser.add_argument("--reports", default=str(base_dir / "reports"), help="存放搜索词报告的文件夹")
     parser.add_argument("--output", default=str(base_dir / "output"), help="输出结果文件夹")
     parser.add_argument("--target-acos", type=float, default=0.30, help="目标 ACoS，例如 0.30 表示 30%%")
-    parser.add_argument("--title", default="Amazon SP 广告分析 Lite", help="HTML 报告标题")
+    parser.add_argument("--title", default="Amazon SP HCH 广告分析", help="HTML 报告标题")
     return parser.parse_args()
 
 

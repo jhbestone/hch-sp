@@ -1,24 +1,22 @@
 # 项目搜索与分发说明
 
-项目来源：JM｜公众号：AMZ那些事。
+项目来源：From 施健。
 
 为了方便读者在不点击外链的情况下找到公开仓库，可以使用以下搜索口令。
 
 ## 推荐主口令
 
 ```text
-AMZNaXieShi AdsCompass
+HCHSP AdsCompass
 ```
 
-这个口令由 `AMZ那些事` 的拼音和广告分析工具名组成，冲突概率低，适合作为公众号文章里的公开搜索口令。
+这个口令由项目缩写和广告分析工具名组成，冲突概率低，适合作为公众号文章里的公开搜索口令。
 
 ## 备用搜索词
 
-- `AMZ那些事 广告分析Skill`
-- `JMAMZ AdsCompass`
-- `amazon-sp-ads-analysis JMAMZ`
-- `Amazon PPC Search Term Report ACoS JMAMZ`
-- `Amazon Sponsored Products negative keywords exact targeting JMAMZ`
+- `HCH SP 广告分析`
+- `Amazon PPC Search Term Report ACoS HCH`
+- `Amazon Sponsored Products negative keywords exact targeting HCH`
 
 ## GitHub Topics 建议
 

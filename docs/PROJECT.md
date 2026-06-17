@@ -1,10 +1,10 @@
-# Amazon SP 广告分析系统
+# Amazon SP HCH 广告分析系统
 
 这是一个本地运行的 Amazon Sponsored Products 搜索词报告分析工具。
 
-项目来源：JM｜公众号：AMZ那些事。
+项目来源：From 施健。
 
-项目搜索口令：`AMZNaXieShi AdsCompass`、`JMAMZ AdsCompass`、`AMZ那些事 广告分析Skill`。
+项目搜索口令：`HCHSP AdsCompass`、`HCH SP 广告分析`。
 
 ## 目标用户
 

@@ -1,29 +1,27 @@
-# Amazon SP 广告分析系统
+# Amazon SP HCH 广告分析
 
 一个面向亚马逊卖家的 Sponsored Products 搜索词报告分析工具。把广告后台导出的搜索词报告放进 `reports/` 文件夹，运行后会自动生成可筛选的 HTML 报告、Excel 明细和 JSON 数据，帮助你快速发现否词、投放 Exact 和降价观察机会。
 
-来源：JM｜公众号：AMZ那些事
+来源：From 施健
 
 ## 搜索口令
 
 如果你不是通过链接进入本项目，可以在 GitHub 搜索以下口令找到这个仓库：
 
 ```text
-AMZNaXieShi AdsCompass
+HCHSP AdsCompass
 ```
 
 也可以搜索：
 
-- `AMZ那些事 广告分析Skill`
-- `JMAMZ AdsCompass`
-- `amazon-sp-ads-analysis JMAMZ`
-- `Amazon PPC Search Term Report ACoS JMAMZ`
+- `HCH SP 广告分析`
+- `Amazon PPC Search Term Report ACoS HCH`
 
 ## Keywords
 
-AMZNaXieShi AdsCompass, JMAMZ AdsCompass, AMZ那些事 广告分析Skill, Amazon PPC, Amazon Ads, Sponsored Products, Search Term Report, ACoS, CPC, negative keywords, exact targeting, bid optimization, Amazon seller tools, Codex, AI agent workflow.
+HCHSP AdsCompass, Amazon PPC, Amazon Ads, Sponsored Products, Search Term Report, ACoS, CPC, negative keywords, exact targeting, bid optimization, Amazon seller tools, Codex, AI agent workflow.
 
-亚马逊广告分析、亚马逊 PPC、商品推广、搜索词报告、否词、投放 Exact、ACoS 优化、广告降价观察、亚马逊卖家工具、Codex 自动化分析、AMZ那些事广告分析。
+亚马逊广告分析、亚马逊 PPC、商品推广、搜索词报告、否词、投放 Exact、ACoS 优化、广告降价观察、亚马逊卖家工具、Codex 自动化分析。
 
 ## 适合谁用
 
@@ -111,8 +109,8 @@ output/report.html
 推荐对 Codex 这样说：
 
 ```text
-请先阅读 docs/PROJECT.md、docs/DATA_SPEC.md、docs/RULES_LITE.md、docs/OUTPUT_SPEC.md 和 docs/CODEX_TASK.md。
-然后帮我运行这个 Amazon SP 广告分析项目，确认 reports/ 为空时可以使用 Mock 数据生成 HTML 报告。
+请先阅读 docs/PROJECT.md、docs/DATA_SPEC.md、docs/RULES_HCH.md、docs/OUTPUT_SPEC.md 和 docs/CODEX_TASK.md。
+然后帮我运行这个 Amazon SP HCH 广告分析项目，确认 reports/ 为空时可以使用 Mock 数据生成 HTML 报告。
 如果我把真实 Sponsored Products 搜索词报告放进 reports/，请切换为真实报告分析。
 ```
 
@@ -126,10 +124,8 @@ output/report.html
 
 本项目仅供学习、测试和个人店铺内部分析使用。
 
-请保留项目中的来源水印：`JM｜公众号：AMZ那些事`。未经作者允许，不得去除水印、改名发布、二次售卖，或包装成其他付费产品。
-
-项目内置来源水印校验。你可以正常优化报告页面和分析功能，但不要修改或删除水印相关逻辑，否则生成的页面会提示来源水印校验失败。
+来源标识：`From 施健`。未经作者允许，不得改名发布、二次售卖，或包装成其他付费产品。
 
 ## 关注作者
 
-更多亚马逊广告分析、AI Agent 和 Codex 实战内容，可以关注公众号：`AMZ那些事`。
+更多亚马逊广告分析、AI Agent 和 Codex 实战内容，可以关注公众号：`施健`。

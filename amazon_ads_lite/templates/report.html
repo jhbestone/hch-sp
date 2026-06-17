@@ -329,7 +329,7 @@
 
     .filters {
       display: grid;
-      grid-template-columns: minmax(220px, 1.25fr) repeat(3, minmax(150px, .75fr)) auto;
+      grid-template-columns: minmax(220px, 1.25fr) repeat(4, minmax(150px, .75fr)) auto;
       gap: 9px;
       align-items: center;
       padding: 12px 14px;
@@ -681,7 +681,7 @@
       <header class="hero">
         <div>
           <p class="eyebrow" id="modeLabel"></p>
-          <h1 id="pageTitle">Amazon SP 广告分析 Lite</h1>
+          <h1 id="pageTitle">Amazon SP HCH 广告分析</h1>
           <p class="sub" id="sourceLine"></p>
         </div>
         <div class="meta-pills" id="metaPills"></div>
@@ -709,6 +709,10 @@
           <div class="field">
             <label for="searchInput">搜索</label>
             <input id="searchInput" type="search" placeholder="广告活动 / 搜索词 / 投放">
+          </div>
+          <div class="field">
+            <label for="campaignGroupSelect">广告组合</label>
+            <select id="campaignGroupSelect"></select>
           </div>
           <div class="field">
             <label for="campaignSelect">广告活动</label>
@@ -741,7 +745,7 @@
     <section class="rules">
       <div class="rules-head">
         <h2>分析规则</h2>
-        <p>Lite 版只基于搜索词报告生成建议</p>
+        <p>基于搜索词报告生成建议</p>
       </div>
       <div class="rules-body" id="rulesBody"></div>
     </section>
@@ -776,6 +780,7 @@
     ];
 
     const detailColumns = [
+      ["广告组合名称", "广告组合名称"],
       ["广告活动名称", "广告活动名称"],
       ["广告组名称", "广告组名称"],
       ["客户搜索词", "客户搜索词"],
@@ -794,6 +799,7 @@
     const state = {
       view: "all",
       query: "",
+      campaignGroup: "全部",
       campaign: "全部",
       priority: "全部",
       match: "全部"
@@ -832,79 +838,6 @@
       return result;
     }
 
-    async function sha256Hex(message) {
-      if (!window.crypto || !window.crypto.subtle) return "";
-      const bytes = new TextEncoder().encode(message);
-      const digest = await window.crypto.subtle.digest("SHA-256", bytes);
-      return bytesToHex(new Uint8Array(digest));
-    }
-
-    function expectedWatermark() {
-      const meta = DATA.meta || {};
-      const guard = meta.brand_guard || {};
-      return text(guard.watermark || meta.watermark || meta.brand || "JM｜公众号：AMZ那些事");
-    }
-
-    async function verifyBrandSignature() {
-      const meta = DATA.meta || {};
-      const guard = meta.brand_guard || {};
-      const publicKey = guard.public_key || {};
-      const watermark = expectedWatermark();
-      if (!watermark || text(meta.brand) !== watermark || text(meta.watermark) !== watermark || text(guard.watermark) !== watermark) return false;
-
-      const modulusHex = cleanHex(publicKey.n);
-      const signatureHex = cleanHex(guard.signature);
-      const exponent = BigInt(publicKey.e || 0);
-      if (!modulusHex || !signatureHex || exponent <= 0n || !guard.version || !guard.scope) return false;
-
-      const hashHex = await sha256Hex([guard.version, guard.scope, watermark].join("|"));
-      if (!hashHex) return false;
-
-      const digestInfo = SHA256_DER_PREFIX + hashHex;
-      const keyHexLength = modulusHex.length;
-      const paddingHexLength = keyHexLength - digestInfo.length - 6;
-      if (paddingHexLength < 16 || paddingHexLength % 2 !== 0) return false;
-
-      const expected = "0001" + "ff".repeat(paddingHexLength / 2) + "00" + digestInfo;
-      const actual = modPow(BigInt("0x" + signatureHex), exponent, BigInt("0x" + modulusHex))
-        .toString(16)
-        .padStart(keyHexLength, "0");
-      return actual.toLowerCase() === expected.toLowerCase();
-    }
-
-    function watermarkElementOk() {
-      const watermark = document.getElementById("pageWatermark");
-      if (!watermark) return false;
-      const style = window.getComputedStyle(watermark);
-      const opacity = Number(style.opacity);
-      return watermark.textContent.trim() === expectedWatermark()
-        && style.display !== "none"
-        && style.visibility !== "hidden"
-        && (Number.isNaN(opacity) || opacity > 0.05)
-        && watermark.offsetWidth > 0
-        && watermark.offsetHeight > 0;
-    }
-
-    function showBrandTamper(message) {
-      document.body.classList.add("brand-tampered");
-      const watermark = document.getElementById("pageWatermark");
-      if (watermark) watermark.textContent = "来源水印校验失败";
-      if (!document.getElementById("brandAlert")) {
-        const alert = document.createElement("div");
-        alert.id = "brandAlert";
-        alert.className = "brand-alert";
-        document.body.appendChild(alert);
-      }
-      document.getElementById("brandAlert").textContent = message;
-    }
-
-    async function enforceBrandGuard() {
-      const valid = await verifyBrandSignature();
-      if (!valid || !watermarkElementOk()) {
-        showBrandTamper("来源水印被修改或删除，当前报告已触发校验提醒。请使用原始项目文件重新生成。");
-      }
-    }
-
     function h(value) {
       return String(value ?? "").replace(/[&<>"']/g, (char) => ({
         "&": "&amp;",
@@ -940,7 +873,7 @@
     }
 
     function rowsForView(view) {
-      if (view === "all") return typedActions;
+      if (view === "all") return DATA.all_search_terms || [];
       if (view === "detail") return DATA.all_search_terms || [];
       return typedActions.filter((row) => row.type === view);
     }
@@ -950,6 +883,7 @@
     }
 
     function rowMatches(row) {
+      if (state.campaignGroup !== "全部" && text(row["广告组合名称"]) !== state.campaignGroup) return false;
       if (state.campaign !== "全部" && row["广告活动名称"] !== state.campaign) return false;
       if (state.priority !== "全部" && text(row["优先级"]) !== state.priority) return false;
       if (state.match !== "全部" && text(row["匹配类型"]) !== state.match) return false;
@@ -990,8 +924,8 @@
     function renderHeader() {
       const meta = DATA.meta || {};
       const summary = (DATA.summary || [])[0] || {};
-      document.title = meta.title || "Amazon SP 广告分析 Lite";
-      document.getElementById("pageTitle").textContent = meta.title || "Amazon SP 广告分析 Lite";
+      document.title = meta.title || "Amazon SP HCH 广告分析";
+      document.getElementById("pageTitle").textContent = meta.title || "Amazon SP HCH 广告分析";
       const modeLabel = document.getElementById("modeLabel");
       modeLabel.textContent = "";
       modeLabel.hidden = true;
@@ -999,10 +933,10 @@
       document.getElementById("metaPills").innerHTML = [
         ["", "目标 ACoS " + fmtPct(meta.target_acos)],
         ["", "搜索词 " + fmtNum((DATA.all_search_terms || []).length)],
-        ["", expectedWatermark()]
+        ["", "From 施健"]
       ].map(([cls, label]) => '<span class="pill ' + cls + '">' + h(label) + '</span>').join("");
       const watermark = document.getElementById("pageWatermark");
-      if (watermark) watermark.textContent = expectedWatermark();
+      if (watermark) watermark.textContent = "From 施健";
 
       const kpis = [
         ["总花费", fmtMoney(summary["总花费"])],
@@ -1048,6 +982,7 @@
 
     function renderFilters() {
       const allRows = rowsForView(state.view);
+      fillSelect("campaignGroupSelect", ["全部", ...unique(allRows.map((row) => row["广告组合名称"]).filter(Boolean))], state.campaignGroup);
       fillSelect("campaignSelect", ["全部", ...unique(allRows.map((row) => row["广告活动名称"]))], state.campaign);
       fillSelect("prioritySelect", ["全部", ...unique(allRows.map((row) => row["优先级"]).filter(Boolean))], state.priority);
       fillSelect("matchSelect", ["全部", ...unique(allRows.map((row) => row["匹配类型"]).filter(Boolean))], state.match);
@@ -1067,7 +1002,7 @@
     function renderTable() {
       const view = currentView();
       const rows = filteredRows();
-      const columns = state.view === "detail" ? detailColumns : actionColumns;
+      const columns = state.view === "detail" || state.view === "all" ? detailColumns : actionColumns;
       document.getElementById("activeTitle").textContent = view.title;
       document.getElementById("activeDesc").textContent = view.desc;
       document.getElementById("rowCount").textContent = fmtNum(rows.length) + " 条";
@@ -1077,7 +1012,7 @@
         return;
       }
 
-      const tableClass = state.view === "detail" ? "detail-table" : "action-table";
+      const tableClass = state.view === "detail" || state.view === "all" ? "detail-table" : "action-table";
       const head = columns.map(([label,, kind]) => '<th class="' + (kind ? "num" : "") + '">' + h(label) + '</th>').join("");
       const body = rows.map((row) => renderRow(row, columns)).join("");
       document.getElementById("tableWrap").innerHTML = '<table class="' + tableClass + '"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table>';
@@ -1121,7 +1056,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "amazon-sp-lite-" + state.view + ".csv";
+      link.download = "amazon-sp-hch-" + state.view + ".csv";
       link.click();
       URL.revokeObjectURL(url);
     }
@@ -1141,6 +1076,10 @@
       state.query = event.target.value.trim();
       renderTable();
     });
+    document.getElementById("campaignGroupSelect").addEventListener("change", (event) => {
+      state.campaignGroup = event.target.value;
+      renderTable();
+    });
     document.getElementById("campaignSelect").addEventListener("change", (event) => {
       state.campaign = event.target.value;
       renderTable();
@@ -1155,6 +1094,7 @@
     });
     document.getElementById("resetFilters").addEventListener("click", () => {
       state.query = "";
+      state.campaignGroup = "全部";
       state.campaign = "全部";
       state.priority = "全部";
       state.match = "全部";
@@ -1164,8 +1104,6 @@
 
     renderHeader();
     render();
-    enforceBrandGuard();
-    window.setInterval(enforceBrandGuard, 2000);
   </script>
 </body>
 </html>

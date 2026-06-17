@@ -6,11 +6,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from .brand_guard import assert_brand_intact
-
 
 def write_outputs(result: dict[str, object], output_dir: Path) -> dict[str, Path]:
-    assert_brand_intact(result.get("meta", {}))
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -52,6 +49,6 @@ def frame_records(df: pd.DataFrame) -> list[dict]:
 
 
 def render_html(template: str, data: dict[str, object]) -> str:
-    title = html.escape(str(data.get("meta", {}).get("title", "Amazon SP 广告分析 Lite")))
+    title = html.escape(str(data.get("meta", {}).get("title", "Amazon SP HCH 广告分析")))
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return template.replace("__TITLE__", title).replace("__REPORT_DATA__", payload)

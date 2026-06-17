@@ -10,7 +10,7 @@ reports/
 
 ## 必需报告
 
-Lite 版只强制需要一份报告：
+当前版本只强制需要一份报告：
 
 - Sponsored Products 搜索词报告
 

@@ -1,0 +1,43 @@
+# 亚马逊 SP 广告分析系统 - 使用指南
+
+## 📁 项目位置
+`C:\Users\zjhz\amazon-sp-ads-analysis`
+
+## 🚀 快速运行
+
+### 方法 1：双击运行
+```
+双击 run.bat
+```
+
+### 方法 2：命令行运行
+```bash
+cd ~/amazon-sp-ads-analysis
+uv run python run_analysis.py
+```
+
+### 指定目标 ACoS（如 25%）
+```bash
+uv run python run_analysis.py --target-acos 0.25
+```
+
+## 📊 报告目录
+
+**输入**：把亚马逊后台导出的搜索词报告放入
+```
+C:\Users\zjhz\amazon-sp-ads-analysis\reports\
+```
+
+**输出**：分析结果生成在
+```
+C:\Users\zjhz\amazon-sp-ads-analysis\output\
+```
+- `report.html` - 可视化 HTML 报告（用浏览器打开）
+- `analysis_result.xlsx` - Excel 明细
+- `analysis_data.json` - JSON 数据
+
+## 📋 当前数据
+已运行报告：商品推广_搜索词_报告_US_每日_2026.4.10-2026.6.12.xlsx
+
+## 🔄 定期运行
+如需设置每周/每月自动分析，告诉我你的偏好时间。
